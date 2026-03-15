@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algorithm Notes — Unit 1 & 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff6eb4;
+    --blue: #6ec6ff;
+    --purple: #b06eff;
+    --teal: #6effd4;
+    --gold: #ffd96e;
+    --glass: rgba(255,255,255,0.07);
+    --glass-border: rgba(255,255,255,0.15);
+    --glass-hover: rgba(255,255,255,0.12);
+    --text: #e8e8f0;
+    --text-muted: rgba(232,232,240,0.55);
+    --bg: #0a0a14;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Animated BG ── */
+  .bg-scene {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    overflow: hidden;
+  }
+  .bg-scene::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 15% 20%, rgba(176,110,255,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 85% 10%, rgba(110,198,255,0.14) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 55% at 50% 90%, rgba(255,110,180,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 75%, rgba(110,255,212,0.10) 0%, transparent 50%);
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    animation: drift 18s ease-in-out infinite;
+  }
+  .orb1 { width: 500px; height: 500px; background: var(--purple); top: -100px; left: -100px; animation-delay: 0s; }
+  .orb2 { width: 400px; height: 400px; background: var(--pink); top: 30%; right: -120px; animation-delay: -6s; }
+  .orb3 { width: 350px; height: 350px; background: var(--blue); bottom: -100px; left: 30%; animation-delay: -12s; }
+  .orb4 { width: 250px; height: 250px; background: var(--teal); bottom: 20%; right: 20%; animation-delay: -4s; }
+  @keyframes drift {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(40px,-30px) scale(1.08); }
+    66% { transform: translate(-25px,45px) scale(0.95); }
+  }
+
+  /* Grid lines */
+  .grid-lines {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* Floating particles */
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: white;
+    opacity: 0;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+  }
+
+  /* ── Layout ── */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── Hero Header ── */
+  .hero {
+    text-align: center;
+    padding: 80px 0 60px;
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 12px;
+    color: var(--teal);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 28px;
+    animation: fadeSlideDown 0.8s ease both;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    animation: fadeSlideDown 0.8s ease 0.1s both;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(135deg, var(--pink) 0%, var(--purple) 40%, var(--blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--text-muted);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    animation: fadeSlideDown 0.8s ease 0.2s both;
+  }
+
+  /* Unit tab bar */
+  .tab-bar {
+    display: flex; gap: 12px; justify-content: center;
+    margin: 40px 0 50px;
+    animation: fadeSlideDown 0.8s ease 0.3s both;
+  }
+  .tab-btn {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    border-radius: 100px;
+    padding: 10px 28px;
+    color: var(--text-muted);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .tab-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .tab-btn:hover::before, .tab-btn.active::before { opacity: 0.15; }
+  .tab-btn.active {
+    color: var(--text);
+    border-color: rgba(255,110,180,0.5);
+    box-shadow: 0 0 20px rgba(255,110,180,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  .tab-btn span { position: relative; z-index: 1; }
+
+  /* ── Section Title ── */
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    padding-left: 2px;
+  }
+  .section-title {
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .section-line {
+    height: 1px;
+    background: linear-gradient(90deg, var(--glass-border), transparent);
+    margin-bottom: 28px;
+    margin-top: 10px;
+  }
+
+  /* ── Unit Section ── */
+  .unit-section { display: none; }
+  .unit-section.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+
+  /* ── Chapter Card ── */
+  .chapter {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(24px);
+    border-radius: 20px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    animation: fadeSlideUp 0.5s ease both;
+  }
+  .chapter:hover {
+    border-color: rgba(255,255,255,0.22);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.05);
+  }
+
+  .chapter-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+  }
+  .chapter-header::after {
+    content: '';
+    position: absolute; bottom: 0; left: 24px; right: 24px;
+    height: 1px;
+    background: var(--glass-border);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .chapter.open .chapter-header::after { transform: scaleX(1); }
+
+  .ch-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 28px;
+  }
+  .ch-accent {
+    width: 4px; height: 36px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .ch-title {
+    flex: 1;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .ch-tags {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    padding: 3px 10px;
+    border-radius: 100px;
+    border: 1px solid;
+    letter-spacing: 0.05em;
+  }
+  .ch-arrow {
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    transition: transform 0.3s, background 0.3s;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .chapter.open .ch-arrow { transform: rotate(180deg); background: rgba(255,255,255,0.1); }
+
+  .chapter-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .chapter.open .chapter-body { max-height: 2000px; }
+
+  .chapter-content { padding: 20px 24px 24px; }
+
+  /* Topics grid */
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .topic-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .topic-card:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(255,255,255,0.14);
+  }
+  .topic-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .topic-title::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .topic-list {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .topic-list li {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.4;
+  }
+  .topic-list li::before {
+    content: '→';
+    position: absolute; left: 0;
+    font-size: 10px;
+    opacity: 0.5;
+  }
+
+  /* Sub-topics inline */
+  .subtopic-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .subtopic-chip {
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+    transition: background 0.2s;
+  }
+  .subtopic-chip:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+  /* Complexity table */
+  .complexity-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    margin-top: 16px;
+  }
+  .complexity-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .complexity-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+  }
+  .complexity-table tr:last-child td { border-bottom: none; }
+  .complexity-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .badge-best  { color: var(--teal); }
+  .badge-avg   { color: var(--gold); }
+  .badge-worst { color: var(--pink); }
+
+  /* Notation box */
+  .notation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .notation-card {
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid;
+    position: relative;
+    overflow: hidden;
+  }
+  .notation-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .notation-sym {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .notation-name {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 6px;
+  }
+  .notation-desc {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* Color accents per chapter */
+  .accent-pink   { --ch: var(--pink); }
+  .accent-blue   { --ch: var(--blue); }
+  .accent-purple { --ch: var(--purple); }
+  .accent-teal   { --ch: var(--teal); }
+  .accent-gold   { --ch: var(--gold); }
+
+  .ch-accent { background: var(--ch); box-shadow: 0 0 12px var(--ch); }
+  .tag { color: var(--ch); border-color: var(--ch); background: color-mix(in srgb, var(--ch) 10%, transparent); }
+  .topic-title::before { background: var(--ch); box-shadow: 0 0 6px var(--ch); }
+  .chapter-header:hover .ch-title { color: var(--ch); transition: color 0.2s; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+  /* ── Animations ── */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Stagger cards */
+  .chapter:nth-child(1) { animation-delay: 0.05s; }
+  .chapter:nth-child(2) { animation-delay: 0.10s; }
+  .chapter:nth-child(3) { animation-delay: 0.15s; }
+  .chapter:nth-child(4) { animation-delay: 0.20s; }
+  .chapter:nth-child(5) { animation-delay: 0.25s; }
+  .chapter:nth-child(6) { animation-delay: 0.30s; }
+  .chapter:nth-child(7) { animation-delay: 0.35s; }
+  .chapter:nth-child(8) { animation-delay: 0.40s; }
+  .chapter:nth-child(9) { animation-delay: 0.45s; }
+
+  /* Progress bar */
+  .progress-strip {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 3px;
+    z-index: 100;
+    background: rgba(255,255,255,0.05);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink), var(--purple), var(--blue));
+    width: 0%;
+    transition: width 0.1s;
+    box-shadow: 0 0 10px var(--purple);
+  }
+
+  /* Nav sidebar */
+  .side-nav {
+    position: fixed;
+    right: 20px; top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 8px;
+    z-index: 50;
+  }
+  .side-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .side-dot:hover, .side-dot.active {
+    background: var(--purple);
+    box-shadow: 0 0 8px var(--purple);
+    transform: scale(1.3);
+  }
+  .side-dot::after {
+    content: attr(data-label);
+    position: absolute; right: 18px; top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    background: rgba(0,0,0,0.6);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .side-dot:hover::after { opacity: 1; }
+
+  @media (max-width: 768px) {
+    .side-nav { display: none; }
+    .topics-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding-top: 40px;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: rgba(255,255,255,0.15);
+    letter-spacing: 0.1em;
+  }
+
+  /* Glow divider */
+  .glow-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple), var(--pink), transparent);
+    margin: 48px 0;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<!-- BG Scene -->
+<div class="bg-scene">
+  <div class="grid-lines"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="orb orb4"></div>
+</div>
+
+<!-- Progress -->
+<div class="progress-strip"><div class="progress-fill" id="progress"></div></div>
+
+<!-- Side Nav -->
+<nav class="side-nav" id="sideNav"></nav>
+
+<div class="wrapper">
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-badge"><span>アルゴリズム &amp; データ構造</span></div>
+    <h1><span class="grad">Algorithms &amp; Advanced<br>Data Structures</span></h1>
+    <p class="hero-sub">完全学習ガイド — Complete Study Notes</p>
+  </header>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" data-unit="unit1" onclick="switchUnit('unit1',this)">
+      <span>⬡ Unit 1 — Algorithms &amp; Sorting</span>
+    </button>
+    <button class="tab-btn" data-unit="unit2" onclick="switchUnit('unit2',this)">
+      <span>◈ Unit 2 — Advanced Data Structures</span>
+    </button>
+  </div>
+
+  <!-- ═══════════════ UNIT 1 ═══════════════ -->
+  <section id="unit1" class="unit-section active">
+
+    <!-- Ch 1 Algorithms -->
+    <div class="chapter accent-pink open" data-label="Algorithms">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">01</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Algorithms</span>
+        <div class="ch-tags">
+          <span class="tag">Definition</span>
+          <span class="tag">Properties</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">1.1 Definition</div>
+              <ul class="topic-list">
+                <li>Formal definition</li>
+                <li>Informal definition</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">1.2 Characteristics</div>
+              <ul class="topic-list">
+                <li>Input / Output</li>
+                <li>Definiteness</li>
+                <li>Finiteness</li>
+                <li>Effectiveness</li>
+                <li>Generality</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">1.3 Properties</div>
+              <ul class="topic-list">
+                <li>Correctness</li>
+                <li>Determinism</li>
+                <li>Efficiency</li>
+                <li>Simplicity</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">1.4 Representation</div>
+              <ul class="topic-list">
+                <li>Natural language</li>
+                <li>Pseudocode</li>
+                <li>Flowchart</li>
+                <li>Structured programming</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">1.5 Types</div>
+              <ul class="topic-list">
+                <li>Recursive</li>
+                <li>Iterative</li>
+                <li>Deterministic</li>
+                <li>Non-deterministic</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 2 Analysis -->
+    <div class="chapter accent-blue" data-label="Analysis">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">02</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Analysis of Algorithms</span>
+        <div class="ch-tags">
+          <span class="tag">Time</span>
+          <span class="tag">Space</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">2.1 Need for Analysis</div>
+              <ul class="topic-list">
+                <li>Predicting resource usage</li>
+                <li>Comparing algorithms</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">2.2 Types of Analysis</div>
+              <ul class="topic-list">
+                <li>A priori analysis (theoretical)</li>
+                <li>A posteriori analysis (empirical)</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">2.3.1 Time Complexity</div>
+              <ul class="topic-list">
+                <li>Definition</li>
+                <li>Best case analysis</li>
+                <li>Average case analysis</li>
+                <li>Worst case analysis</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">2.3.2 Space Complexity</div>
+              <ul class="topic-list">
+                <li>Memory requirements</li>
+                <li>Fixed part</li>
+                <li>Variable part</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 3 Growth of Functions -->
+    <div class="chapter accent-purple" data-label="Growth">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">03</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Growth of Functions</span>
+        <div class="ch-tags">
+          <span class="tag">Asymptotic</span>
+          <span class="tag">Notations</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="notation-grid">
+            <div class="notation-card" style="background:rgba(255,110,180,0.07);border-color:rgba(255,110,180,0.3)">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--pink)"></div>
+              <div class="notation-sym" style="color:var(--pink)">O</div>
+              <div class="notation-name">Big-O</div>
+              <div class="notation-desc">Upper bound — worst case growth rate of an algorithm</div>
+            </div>
+            <div class="notation-card" style="background:rgba(110,255,212,0.07);border-color:rgba(110,255,212,0.3)">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--teal)"></div>
+              <div class="notation-sym" style="color:var(--teal)">Ω</div>
+              <div class="notation-name">Omega</div>
+              <div class="notation-desc">Lower bound — best case asymptotic behavior</div>
+            </div>
+            <div class="notation-card" style="background:rgba(176,110,255,0.07);border-color:rgba(176,110,255,0.3)">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--purple)"></div>
+              <div class="notation-sym" style="color:var(--purple)">Θ</div>
+              <div class="notation-name">Theta</div>
+              <div class="notation-desc">Tight bound — exact asymptotic growth rate</div>
+            </div>
+            <div class="notation-card" style="background:rgba(110,198,255,0.07);border-color:rgba(110,198,255,0.3)">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--blue)"></div>
+              <div class="notation-sym" style="color:var(--blue)">o</div>
+              <div class="notation-name">Little-o</div>
+              <div class="notation-desc">Strict upper bound — grows strictly slower</div>
+            </div>
+            <div class="notation-card" style="background:rgba(255,217,110,0.07);border-color:rgba(255,217,110,0.3)">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold)"></div>
+              <div class="notation-sym" style="color:var(--gold)">ω</div>
+              <div class="notation-name">Little-omega</div>
+              <div class="notation-desc">Strict lower bound — grows strictly faster</div>
+            </div>
+          </div>
+          <div style="margin-top:20px">
+            <div class="section-label">Common Growth Rates — Ordered</div>
+            <div class="subtopic-row" style="margin-top:8px">
+              <span class="subtopic-chip" style="color:var(--teal);border-color:rgba(110,255,212,0.3)">O(1) Constant</span>
+              <span class="subtopic-chip" style="color:var(--blue);border-color:rgba(110,198,255,0.3)">O(log n) Log</span>
+              <span class="subtopic-chip" style="color:var(--purple);border-color:rgba(176,110,255,0.3)">O(n) Linear</span>
+              <span class="subtopic-chip" style="color:var(--pink);border-color:rgba(255,110,180,0.3)">O(n log n) Linearithmic</span>
+              <span class="subtopic-chip" style="color:var(--gold);border-color:rgba(255,217,110,0.3)">O(n²) Quadratic</span>
+              <span class="subtopic-chip" style="color:#ff9a6e;border-color:rgba(255,154,110,0.3)">O(n³) Cubic</span>
+              <span class="subtopic-chip" style="color:#ff6e6e;border-color:rgba(255,110,110,0.3)">O(2ⁿ) Exponential</span>
+              <span class="subtopic-chip" style="color:#ff4040;border-color:rgba(255,64,64,0.3)">O(n!) Factorial</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 4 Performance Measurement -->
+    <div class="chapter accent-teal" data-label="Performance">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">04</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Performance Measurement</span>
+        <div class="ch-tags">
+          <span class="tag">Experimental</span>
+          <span class="tag">Theoretical</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">4.1 Experimental</div>
+              <ul class="topic-list">
+                <li>Running time measurement</li>
+                <li>Hardware dependency</li>
+                <li>Real input testing</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">4.2 Theoretical</div>
+              <ul class="topic-list">
+                <li>Mathematical evaluation</li>
+                <li>Machine independent analysis</li>
+                <li>Counting primitive ops</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 5 Sorting Intro -->
+    <div class="chapter accent-gold" data-label="Sorting">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">05</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Introduction to Sorting</span>
+        <div class="ch-tags">
+          <span class="tag">Internal</span>
+          <span class="tag">External</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">5.1 Overview</div>
+              <ul class="topic-list">
+                <li>Definition of sorting</li>
+                <li>Importance of sorting</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">5.1.3 Classification</div>
+              <ul class="topic-list">
+                <li>Internal sorting (in-memory)</li>
+                <li>External sorting (disk-based)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 6 Shell Sort -->
+    <div class="chapter accent-pink" data-label="Shell Sort">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">06</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Shell Sort</span>
+        <div class="ch-tags">
+          <span class="tag">Gap Sequence</span>
+          <span class="tag">In-place</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">Concept &amp; Gap</div>
+              <ul class="topic-list">
+                <li>Concept of shell sort</li>
+                <li>Gap sequence selection</li>
+                <li>Sublist sorting</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Working Mechanism</div>
+              <ul class="topic-list">
+                <li>Initial gap selection</li>
+                <li>Sublist sorting</li>
+                <li>Gap reduction</li>
+                <li>Algorithm steps</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Pros &amp; Cons</div>
+              <ul class="topic-list">
+                <li>In-place, low memory</li>
+                <li>Better than insertion</li>
+                <li>Not stable sort</li>
+                <li>Complex analysis</li>
+              </ul>
+            </div>
+          </div>
+          <table class="complexity-table">
+            <thead><tr><th>Case</th><th>Time</th><th>Space</th></tr></thead>
+            <tbody>
+              <tr><td>Best</td><td class="badge-best">O(n log n)</td><td rowspan="3">O(1)</td></tr>
+              <tr><td>Average</td><td class="badge-avg">O(n log² n)</td></tr>
+              <tr><td>Worst</td><td class="badge-worst">O(n²)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 7 Quick Sort -->
+    <div class="chapter accent-blue" data-label="Quick Sort">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">07</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Quick Sort</span>
+        <div class="ch-tags">
+          <span class="tag">Divide &amp; Conquer</span>
+          <span class="tag">Pivot</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">Pivot Selection</div>
+              <ul class="topic-list">
+                <li>First element</li>
+                <li>Last element</li>
+                <li>Random element</li>
+                <li>Median method</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Partitioning</div>
+              <ul class="topic-list">
+                <li>Partition process</li>
+                <li>Left / right pointers</li>
+                <li>Lomuto / Hoare scheme</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Algorithm</div>
+              <ul class="topic-list">
+                <li>Recursive quick sort</li>
+                <li>Divide &amp; conquer strategy</li>
+                <li>In-place partitioning</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Advantages</div>
+              <ul class="topic-list">
+                <li>Cache-friendly</li>
+                <li>In-place O(log n) stack</li>
+                <li>Fast in practice</li>
+                <li>Widely used</li>
+              </ul>
+            </div>
+          </div>
+          <table class="complexity-table">
+            <thead><tr><th>Case</th><th>Time</th><th>Space</th></tr></thead>
+            <tbody>
+              <tr><td>Best</td><td class="badge-best">O(n log n)</td><td rowspan="3">O(log n)</td></tr>
+              <tr><td>Average</td><td class="badge-avg">O(n log n)</td></tr>
+              <tr><td>Worst</td><td class="badge-worst">O(n²)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 8 Merge Sort -->
+    <div class="chapter accent-purple" data-label="Merge Sort">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">08</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Merge Sort</span>
+        <div class="ch-tags">
+          <span class="tag">Stable</span>
+          <span class="tag">O(n log n)</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">Phases</div>
+              <ul class="topic-list">
+                <li>Divide and conquer approach</li>
+                <li>Splitting phase</li>
+                <li>Merging phase</li>
+                <li>Merge operation</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Algorithm</div>
+              <ul class="topic-list">
+                <li>Recursive merge sort</li>
+                <li>Base case: size 1</li>
+                <li>Combine sorted halves</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Characteristics</div>
+              <ul class="topic-list">
+                <li>Stable sort</li>
+                <li>External sort friendly</li>
+                <li>Extra O(n) space needed</li>
+                <li>Guaranteed O(n log n)</li>
+              </ul>
+            </div>
+          </div>
+          <table class="complexity-table">
+            <thead><tr><th>Case</th><th>Time</th><th>Space</th></tr></thead>
+            <tbody>
+              <tr><td>Best</td><td class="badge-best">O(n log n)</td><td rowspan="3">O(n)</td></tr>
+              <tr><td>Average</td><td class="badge-avg">O(n log n)</td></tr>
+              <tr><td>Worst</td><td class="badge-worst">O(n log n)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 9 Heap Sort -->
+    <div class="chapter accent-teal" data-label="Heap Sort">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">09</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Heap Sort</span>
+        <div class="ch-tags">
+          <span class="tag">Max Heap</span>
+          <span class="tag">Heapify</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">Heap Structure</div>
+              <ul class="topic-list">
+                <li>Binary heap definition</li>
+                <li>Max heap property</li>
+                <li>Min heap property</li>
+                <li>Array &amp; tree representation</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Heap Operations</div>
+              <ul class="topic-list">
+                <li>Heap creation</li>
+                <li>Heapify operation</li>
+                <li>Insert operation</li>
+                <li>Delete operation</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Sort Algorithm</div>
+              <ul class="topic-list">
+                <li>Build max heap</li>
+                <li>Heapify process</li>
+                <li>Extract maximum</li>
+                <li>Repeat until sorted</li>
+              </ul>
+            </div>
+          </div>
+          <table class="complexity-table">
+            <thead><tr><th>Case</th><th>Time</th><th>Space</th></tr></thead>
+            <tbody>
+              <tr><td>Best</td><td class="badge-best">O(n log n)</td><td rowspan="3">O(1)</td></tr>
+              <tr><td>Average</td><td class="badge-avg">O(n log n)</td></tr>
+              <tr><td>Worst</td><td class="badge-worst">O(n log n)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 10 Comparison -->
+    <div class="chapter accent-gold" data-label="Comparison">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">10</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Comparison of Sorting Algorithms</span>
+        <div class="ch-tags"><span class="tag">Overview</span></div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <table class="complexity-table">
+            <thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr></thead>
+            <tbody>
+              <tr><td>Shell Sort</td><td class="badge-best">O(n log n)</td><td class="badge-avg">O(n log²n)</td><td class="badge-worst">O(n²)</td><td>O(1)</td><td>✗</td></tr>
+              <tr><td>Quick Sort</td><td class="badge-best">O(n log n)</td><td class="badge-avg">O(n log n)</td><td class="badge-worst">O(n²)</td><td>O(log n)</td><td>✗</td></tr>
+              <tr><td>Merge Sort</td><td class="badge-best">O(n log n)</td><td class="badge-avg">O(n log n)</td><td class="badge-worst">O(n log n)</td><td>O(n)</td><td>✓</td></tr>
+              <tr><td>Heap Sort</td><td class="badge-best">O(n log n)</td><td class="badge-avg">O(n log n)</td><td class="badge-worst">O(n log n)</td><td>O(1)</td><td>✗</td></tr>
+              <tr><td>Counting Sort</td><td class="badge-best">O(n+k)</td><td class="badge-avg">O(n+k)</td><td class="badge-worst">O(n+k)</td><td>O(k)</td><td>✓</td></tr>
+              <tr><td>Radix Sort</td><td class="badge-best">O(nk)</td><td class="badge-avg">O(nk)</td><td class="badge-worst">O(nk)</td><td>O(n+k)</td><td>✓</td></tr>
+              <tr><td>Bucket Sort</td><td class="badge-best">O(n+k)</td><td class="badge-avg">O(n+k)</td><td class="badge-worst">O(n²)</td><td>O(n+k)</td><td>✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 11 Linear Sorting -->
+    <div class="chapter accent-pink" data-label="Linear Sort">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">11</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Linear Time Sorting</span>
+        <div class="ch-tags">
+          <span class="tag">Non-comparison</span>
+          <span class="tag">O(n)</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">Counting Sort</div>
+              <ul class="topic-list">
+                <li>Counting process</li>
+                <li>Frequency array</li>
+                <li>Cumulative count</li>
+                <li>Stable linear sort</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Radix Sort</div>
+              <ul class="topic-list">
+                <li>Digit based sorting</li>
+                <li>LSD radix sort</li>
+                <li>MSD radix sort</li>
+                <li>Uses counting sort</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">Bucket Sort</div>
+              <ul class="topic-list">
+                <li>Bucket creation</li>
+                <li>Distribution step</li>
+                <li>Sorting each bucket</li>
+                <li>Merging buckets</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section><!-- /unit1 -->
+
+  <!-- ═══════════════ UNIT 2 ═══════════════ -->
+  <section id="unit2" class="unit-section">
+
+    <!-- Ch 1 Red-Black Trees -->
+    <div class="chapter accent-pink" data-label="Red-Black">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">01</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Red-Black Trees</span>
+        <div class="ch-tags">
+          <span class="tag">Self-Balancing</span>
+          <span class="tag">BST</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">1.2 Properties</div>
+              <ul class="topic-list">
+                <li>Node coloring (R/B)</li>
+                <li>Root property (black)</li>
+                <li>Leaf (NIL) property</li>
+                <li>Red node property</li>
+                <li>Black height property</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">1.4 Rotations</div>
+              <ul class="topic-list">
+                <li>Left rotation</li>
+                <li>Right rotation</li>
+                <li>Preserves BST property</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">1.5 Insertion</div>
+              <ul class="topic-list">
+                <li>Insertion cases (1–3)</li>
+                <li>Recoloring</li>
+                <li>Rotation fix-up</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">1.5 Deletion</div>
+              <ul class="topic-list">
+                <li>Deletion cases</li>
+                <li>Rebalancing</li>
+                <li>Double black fix</li>
+              </ul>
+            </div>
+          </div>
+          <table class="complexity-table">
+            <thead><tr><th>Operation</th><th>Complexity</th></tr></thead>
+            <tbody>
+              <tr><td>Search</td><td class="badge-best">O(log n)</td></tr>
+              <tr><td>Insert</td><td class="badge-avg">O(log n)</td></tr>
+              <tr><td>Delete</td><td class="badge-avg">O(log n)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 2 B-Trees -->
+    <div class="chapter accent-blue" data-label="B-Trees">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">02</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">B-Trees</span>
+        <div class="ch-tags">
+          <span class="tag">Multi-way</span>
+          <span class="tag">Balanced</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">2.2 Properties</div>
+              <ul class="topic-list">
+                <li>Balanced tree</li>
+                <li>Multi-way tree</li>
+                <li>Order of B-Tree</li>
+                <li>All leaves same depth</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">2.4 Insertion</div>
+              <ul class="topic-list">
+                <li>Node splitting</li>
+                <li>Key redistribution</li>
+                <li>Propagate up if needed</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">2.4 Deletion</div>
+              <ul class="topic-list">
+                <li>Key removal</li>
+                <li>Node merging</li>
+                <li>Borrowing keys</li>
+              </ul>
+            </div>
+          </div>
+          <table class="complexity-table">
+            <thead><tr><th>Operation</th><th>Complexity</th></tr></thead>
+            <tbody>
+              <tr><td>Search</td><td class="badge-best">O(log n)</td></tr>
+              <tr><td>Insert</td><td class="badge-avg">O(log n)</td></tr>
+              <tr><td>Delete</td><td class="badge-avg">O(log n)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 3 Binomial Heap -->
+    <div class="chapter accent-purple" data-label="Binomial Heap">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">03</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Binomial Heap</span>
+        <div class="ch-tags">
+          <span class="tag">Binomial Tree</span>
+          <span class="tag">Mergeable</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">3.2 Binomial Tree</div>
+              <ul class="topic-list">
+                <li>Properties</li>
+                <li>Degree of tree</li>
+                <li>B_k has 2^k nodes</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">3.3 Structure</div>
+              <ul class="topic-list">
+                <li>Set of binomial trees</li>
+                <li>Unique degree trees</li>
+                <li>Min-heap ordered</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">3.4 Operations</div>
+              <ul class="topic-list">
+                <li>Make heap / Insert</li>
+                <li>Find minimum</li>
+                <li>Extract minimum</li>
+                <li>Union / Decrease key / Delete</li>
+              </ul>
+            </div>
+          </div>
+          <table class="complexity-table">
+            <thead><tr><th>Operation</th><th>Complexity</th></tr></thead>
+            <tbody>
+              <tr><td>Insert</td><td class="badge-best">O(log n)</td></tr>
+              <tr><td>Extract Min</td><td class="badge-avg">O(log n)</td></tr>
+              <tr><td>Delete</td><td class="badge-worst">O(log n)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 4 Fibonacci Heap -->
+    <div class="chapter accent-teal" data-label="Fibonacci Heap">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <span class="ch-num">04</span>
+        <div class="ch-accent"></div>
+        <span class="ch-title">Fibonacci Heap</span>
+        <div class="ch-tags">
+          <span class="tag">Amortized</span>
+          <span class="tag">Lazy Ops</span>
+        </div>
+        <div class="ch-arrow">▾</div>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-content">
+          <div class="topics-grid">
+            <div class="topic-card">
+              <div class="topic-title">4.2 Structure</div>
+              <ul class="topic-list">
+                <li>Root list</li>
+                <li>Circular doubly linked list</li>
+                <li>Heap ordered trees</li>
+                <li>Min pointer</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">4.3 Properties</div>
+              <ul class="topic-list">
+                <li>Lazy operations</li>
+                <li>Amortized analysis</li>
+                <li>Potential function</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">4.4 Operations</div>
+              <ul class="topic-list">
+                <li>Create / Insert</li>
+                <li>Find minimum</li>
+                <li>Union of heaps</li>
+                <li>Extract min</li>
+                <li>Decrease key / Delete</li>
+              </ul>
+            </div>
+            <div class="topic-card">
+              <div class="topic-title">4.5 Consolidation</div>
+              <ul class="topic-list">
+                <li>Consolidation process</li>
+                <li>Degree table</li>
+                <li>Linking same-degree trees</li>
+              </ul>
+            </div>
+          </div>
+          <table class="complexity-table">
+            <thead><tr><th>Operation</th><th>Amortized</th></tr></thead>
+            <tbody>
+              <tr><td>Insert</td><td class="badge-best">O(1)</td></tr>
+              <tr><td>Find Min</td><td class="badge-best">O(1)</td></tr>
+              <tr><td>Union</td><td class="badge-best">O(1)</td></tr>
+              <tr><td>Extract Min</td><td class="badge-avg">O(log n)</td></tr>
+              <tr><td>Decrease Key</td><td class="badge-best">O(1)</td></tr>
+              <tr><td>Delete</td><td class="badge-worst">O(log n)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </section><!-- /unit2 -->
+
+  <div class="footer">
+    アルゴリズムノート &nbsp;·&nbsp; Algorithms &amp; Data Structures &nbsp;·&nbsp; Study Reference
+  </div>
+</div>
+
+<script>
+  // Generate particles
+  const bgScene = document.querySelector('.bg-scene');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random()*100}%;
+      animation-duration: ${8+Math.random()*14}s;
+      animation-delay: ${-Math.random()*20}s;
+      width: ${1+Math.random()*3}px;
+      height: ${1+Math.random()*3}px;
+      opacity: ${0.2+Math.random()*0.5};
+    `;
+    bgScene.appendChild(p);
+  }
+
+  // Toggle chapters
+  function toggleChapter(header) {
+    const chapter = header.parentElement;
+    chapter.classList.toggle('open');
+  }
+
+  // Switch units
+  function switchUnit(unitId, btn) {
+    document.querySelectorAll('.unit-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(unitId).classList.add('active');
+    btn.classList.add('active');
+    buildSideNav();
+  }
+
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = scrollable > 0 ? (window.scrollY / scrollable * 100) : 0;
+    document.getElementById('progress').style.width = pct + '%';
+    updateSideDots();
+  });
+
+  // Side nav
+  function buildSideNav() {
+    const nav = document.getElementById('sideNav');
+    nav.innerHTML = '';
+    const activeUnit = document.querySelector('.unit-section.active');
+    const chapters = activeUnit ? activeUnit.querySelectorAll('.chapter') : [];
+    chapters.forEach((ch, i) => {
+      const dot = document.createElement('div');
+      dot.className = 'side-dot';
+      dot.setAttribute('data-label', ch.getAttribute('data-label') || `Ch ${i+1}`);
+      dot.addEventListener('click', () => ch.scrollIntoView({behavior:'smooth', block:'start'}));
+      nav.appendChild(dot);
+    });
+  }
+
+  function updateSideDots() {
+    const dots = document.querySelectorAll('.side-dot');
+    const activeUnit = document.querySelector('.unit-section.active');
+    if (!activeUnit) return;
+    const chapters = activeUnit.querySelectorAll('.chapter');
+    let activeIdx = 0;
+    chapters.forEach((ch, i) => {
+      const rect = ch.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.5) activeIdx = i;
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+  }
+
+  buildSideNav();
+</script>
+</body>
+</html>
